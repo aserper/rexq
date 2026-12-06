@@ -61,3 +61,39 @@ func TestByID(t *testing.T) {
 		t.Error("unknown agent found")
 	}
 }
+
+// Backfill skips a session from a temp directory wherever the machine keeps
+// them: macOS's /private, and Linux's /tmp, /var/tmp and /dev/shm.
+func TestThrowaway(t *testing.T) {
+	claude := map[string]bool{
+		"-private-tmp-x":                    true,  // /private/tmp/x
+		"-private-var-folders-d2-T-tmp-Ab3": true,  // $TMPDIR on macOS
+		"-tmp-x":                            true,  // /tmp/x
+		"-tmp":                              true,  // /tmp
+		"-var-tmp-x":                        true,  // /var/tmp/x
+		"-dev-shm-x":                        true,  // /dev/shm/x
+		"-Users-me-app":                     false, // /Users/me/app
+		"-tmpwork-app":                      false, // /tmpwork/app isn't /tmp
+		"-home-me-tmp-x":                    false,
+	}
+	for folder, want := range claude {
+		if got := Claude.Throwaway(folder); got != want {
+			t.Errorf("claude %q = %v, want %v", folder, got, want)
+		}
+	}
+	pi := map[string]bool{
+		"--private-tmp-x": true,  // /private/tmp/x
+		"--tmp-x":         true,  // /tmp/x
+		"--tmp":           true,  // /tmp
+		"--var-tmp-x":     true,  // /var/tmp/x
+		"--dev-shm-x":     true,  // /dev/shm/x
+		"--Users-me-app":  false, // /Users/me/app
+		"--tmpwork-app":   false, // /tmpwork/app isn't /tmp
+		"--home-me-tmp-x": false,
+	}
+	for folder, want := range pi {
+		if got := Pi.Throwaway(folder); got != want {
+			t.Errorf("pi %q = %v, want %v", folder, got, want)
+		}
+	}
+}
