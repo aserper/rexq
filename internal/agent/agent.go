@@ -120,7 +120,7 @@ var Claude = Agent{
 	},
 	LaunchDir: transcript.LaunchDir,
 	LastTurn:  transcript.LastTurn,
-	Throwaway: func(folder string) bool { return tempDir(folder, "-") },
+	Throwaway: func(folder string) bool { return strings.HasPrefix(folder, "-private") },
 	Runner:    func(extract.ModelChoice, func(string) string) extract.Runner { return extract.Claude{} },
 	// Claude's ids are random from the start: the first 8 characters.
 	ShortID: func(id string) string {
@@ -157,7 +157,7 @@ var Pi = Agent{
 	LastTurn:    transcript.PiLastTurn,
 	// Pi names a session folder "--" + the path without its leading "/",
 	// with "/" turned into "-", + "--".
-	Throwaway:       func(folder string) bool { return tempDir(folder, "--") },
+	Throwaway:       func(folder string) bool { return strings.HasPrefix(folder, "--private-") },
 	StopSendsPrompt: true,
 	TurnEnv:         []string{extract.PiModelEnv, extract.PiEnv},
 	ModelEnv:        extract.PiModelEnv,
@@ -191,21 +191,4 @@ func ByID(id string) (Agent, bool) {
 		}
 	}
 	return Agent{}, false
-}
-
-// tempDir reports whether folder encodes a conversation from a temporary
-// directory. Both agents name a session's folder after its directory, with
-// "/" turned into "-", after prefix lead: Claude's -private-tmp-x is
-// /private/tmp/x, and Pi's --tmp-x is /tmp/x. macOS keeps its temp
-// directories under /private; Linux's are /tmp, /var/tmp and /dev/shm.
-func tempDir(folder, lead string) bool {
-	if strings.HasPrefix(folder, lead+"private") {
-		return true
-	}
-	for _, root := range []string{"tmp", "var-tmp", "dev-shm"} {
-		if folder == lead+root || strings.HasPrefix(folder, lead+root+"-") {
-			return true
-		}
-	}
-	return false
 }
