@@ -11,7 +11,7 @@ rexq collects the questions Claude Code and [Pi](https://pi.dev) agents leave fo
 - Claude Code, tested with 2.1.319. rexq uses async `Stop` hooks, `SessionStart` and `UserPromptSubmit` hooks, and `claude -p --safe-mode --json-schema --strict-mcp-config`.
 - Or Pi, tested with 1.5.1, instead of or beside Claude Code (see [Pi](#pi)). Pi sessions don't need Claude Code installed. Running the extension's tests needs Node 23.6 or newer.
 - Rex, tested with build 0.0.1793645657 (2026-11-02). The panel module uses the Lua APIs `rex.action`, `rex.bind` and `rex.session` (`view`, `list_blocks`, `new_block`, `move_block`, `float_block`, `focus_block`, `detach_block`). The binary runs the `rex` CLI: `block inspect`, `block call` (`program_status`, `process`, `title`), `capture`, `send`, `send-key`, `run`, `focus`, `whoami`, `client ls`, `do session.select` and `api call` (`session.view`, `session.detach_block`).
-- `ps` and, on macOS, `lsof` (both part of macOS), which the panel uses to find running agent processes. On Linux the panel reads process paths and working directories from `/proc` instead of using `lsof`.
+- `ps` and, on macOS, `lsof` (both part of macOS), which the panel uses to find running agent processes. On Linux it needs a mounted, readable `/proc` for process paths and working directories; it does not use `lsof`.
 - `git` or `jj`, optional: they name an item's project and branch. Without them it's the directory name.
 - `sqlite3`, optional, for troubleshooting.
 
